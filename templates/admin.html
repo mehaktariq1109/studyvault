@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Admin - StudyVault{% endblock %}
+
+{% block content %}
+
+{% if not is_admin %}
+
+<!-- Login form -->
+<form class="upload-form login-form" method="POST">
+
+    <h1><i class="ph ph-lock-key"></i> Admin login</h1>
+
+    {% if configured %}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password" required autofocus>
+
+        <button type="submit" class="button">Log in</button>
+    {% else %}
+        <p class="subtitle">
+            Admin is not configured. Set the
+            <code>STUDYVAULT_ADMIN_PASSWORD</code> environment variable and restart the app.
+        </p>
+    {% endif %}
+
+</form>
+
+{% else %}
+
+<!-- Review queue -->
+<div class="page-head">
+    <h1>Review queue</h1>
+
+    <form action="{{ url_for('admin_cleanup') }}" method="POST"
+          onsubmit="return confirm('Remove records whose file is missing?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="button ghost">
+            <i class="ph ph-broom"></i> Clean broken records
+        </button>
+    </form>
+</div>
+
+<div class="tabs">
+    {% for s in ['pending', 'approved', 'rejected'] %}
+    <a href="{{ url_for('admin', status=s) }}" class="tab {{ 'active' if s == status }}">
+        {{ s | capitalize }} <span>{{ counts.get(s, 0) }}</span>
+    </a>
+    {% endfor %}
+</div>
+
+<div class="review-list">
+
+    {% for item in materials %}
+
+    <article class="review-card">
+
+        <!-- Preview -->
+        <div class="preview">
+            {% if status == 'rejected' %}
+                <i class="ph ph-x"></i>
+            {% elif item.kind == 'link' and youtube_embed(item.url) %}
+                <iframe src="{{ youtube_embed(item.url) }}" title="{{ item.title }}"
+                        loading="lazy" allowfullscreen></iframe>
+            {% elif item.kind == 'file' and is_image(item.filename) %}
+                <img src="{{ url_for('open_file', material_id=item.id) }}" alt="{{ item.title }}">
+            {% elif item.kind == 'link' %}
+                <i class="ph ph-link"></i>
+            {% else %}
+                <i class="ph {{ category_icons.get(item.category, 'ph-file') }}"></i>
+            {% endif %}
+        </div>
+
+        <div class="review-body">
+
+            <span class="category">{{ item.category }}</span>
+
+            <h3>{{ item.title }}</h3>
+
+            <p class="meta">
+                {{ item.subject }}, Semester {{ item.semester }}.
+                Sent {{ item.created_at | nice_date }}
+                {% if item.uploader_name %}by {{ item.uploader_name }}{% endif %}
+                {% if item.uploader_ip %}({{ item.uploader_ip }}){% endif %}
+            </p>
+
+            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+
+            {% if item.kind == 'link' %}
+            <p class="meta">Link: <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.url }}</a></p>
+            {% elif item.filename %}
+            <p class="meta">
+                File: <a href="{{ url_for('open_file', material_id=item.id) }}" target="_blank">{{ item.original_filename }}</a>
+            </p>
+            {% endif %}
+
+            {% if item.reject_reason %}
+            <p class="meta">Reason: {{ item.reject_reason }}</p>
+            {% endif %}
+
+            <div class="actions">
+
+                {% if status != 'approved' and status != 'rejected' %}
+                <form action="{{ url_for('admin_approve', material_id=item.id) }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="approve"><i class="ph ph-check"></i> Approve</button>
+                </form>
+                {% endif %}
+
+                {% if status != 'rejected' %}
+                <form action="{{ url_for('admin_reject', material_id=item.id) }}" method="POST" class="reject-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="text" name="reason" placeholder="Reason (optional)" maxlength="200" aria-label="Reject reason">
+                    <button type="submit" class="delete"><i class="ph ph-x"></i> Reject</button>
+                </form>
+
+                <a href="{{ url_for('admin_edit', material_id=item.id) }}">
+                    <i class="ph ph-pencil-simple"></i> Edit
+                </a>
+                {% endif %}
+
+                <form action="{{ url_for('admin_delete', material_id=item.id) }}" method="POST"
+                      onsubmit="return confirm('Delete this material for good?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="delete"><i class="ph ph-trash"></i> Delete</button>
+                </form>
+
+            </div>
+
+        </div>
+
+    </article>
+
+    {% else %}
+
+    <div class="empty">
+        <i class="ph ph-check"></i>
+        <h2>Nothing {{ status }}</h2>
+        <p>{{ 'All caught up.' if status == 'pending' else 'No items here yet.' }}</p>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+
+{% endblock %}

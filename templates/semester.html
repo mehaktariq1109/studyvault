@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Semester {{ number }} - StudyVault{% endblock %}
+
+{% block content %}
+
+<a href="{{ url_for('home') }}" class="back">
+    <i class="ph ph-arrow-left"></i> All semesters
+</a>
+
+<div class="page-head">
+    <h1>Semester {{ number }}</h1>
+
+    <a href="{{ url_for('upload', semester=number) }}" class="button">
+        <i class="ph ph-upload-simple"></i> Share material
+    </a>
+</div>
+
+
+<div class="toolbar">
+
+    <form method="GET" class="search-form">
+
+        {% if subject %}<input type="hidden" name="subject" value="{{ subject }}">{% endif %}
+        {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+
+        <i class="ph ph-magnifying-glass"></i>
+
+        <input
+            type="text"
+            name="q"
+            value="{{ q }}"
+            placeholder="Search title, subject or description"
+            aria-label="Search materials"
+        >
+
+        <button type="submit" class="button">Search</button>
+
+        {% if q or subject or category %}
+        <a href="{{ url_for('semester', number=number) }}" class="clear-link">Clear all</a>
+        {% endif %}
+
+    </form>
+
+    {% if subjects %}
+    <div class="chips">
+        <span class="chips-label">Subject</span>
+        <a href="{{ url_for('semester', number=number, q=q or None, category=category or None) }}"
+           class="chip {{ 'active' if not subject }}">All</a>
+        {% for s in subjects %}
+        <a href="{{ url_for('semester', number=number, q=q or None, subject=s, category=category or None) }}"
+           class="chip {{ 'active' if s == subject }}">{{ s }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="chips">
+        <span class="chips-label">Type</span>
+        <a href="{{ url_for('semester', number=number, q=q or None, subject=subject or None) }}"
+           class="chip {{ 'active' if not category }}">All</a>
+        {% for c in categories %}
+        <a href="{{ url_for('semester', number=number, q=q or None, subject=subject or None, category=c) }}"
+           class="chip {{ 'active' if c == category }}">
+            <i class="ph {{ category_icons[c] }}"></i> {{ c }}
+        </a>
+        {% endfor %}
+    </div>
+
+</div>
+
+
+{% for subject_name, items in materials | groupby('subject') %}
+
+<section class="subject-group">
+
+    <h2 class="heading">{{ subject_name }} <small>{{ items | length }}</small></h2>
+
+    <div class="materials-grid">
+
+        {% for item in items %}
+
+        <article class="material-card">
+
+            <span class="category">
+                <i class="ph {{ category_icons.get(item.category, 'ph-file') }}"></i>
+                {{ item.category }}
+            </span>
+
+            <h3>{{ item.title }}</h3>
+
+            {% if item.kind == 'link' and youtube_embed(item.url) %}
+            <iframe class="embed" src="{{ youtube_embed(item.url) }}" title="{{ item.title }}"
+                    loading="lazy" allowfullscreen></iframe>
+            {% endif %}
+
+            {% if item.description %}
+            <p>{{ item.description }}</p>
+            {% endif %}
+
+            <p class="meta">
+                Added {{ item.created_at | nice_date }}
+                {% if item.uploader_name %}by {{ item.uploader_name }}{% endif %}
+            </p>
+
+            <div class="actions">
+
+                {% if item.kind == 'link' %}
+                <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+                    <i class="ph ph-arrow-square-out"></i> Open link
+                </a>
+                {% else %}
+                <a href="{{ url_for('open_file', material_id=item.id) }}" target="_blank">
+                    <i class="ph ph-arrow-square-out"></i> Open
+                </a>
+                <a href="{{ url_for('download_file', material_id=item.id) }}">
+                    <i class="ph ph-download-simple"></i> Download
+                </a>
+                {% endif %}
+
+                {% if is_admin %}
+                <a href="{{ url_for('admin_edit', material_id=item.id) }}">
+                    <i class="ph ph-pencil-simple"></i> Edit
+                </a>
+                {% endif %}
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% else %}
+
+<div class="empty">
+    <i class="ph ph-folder-open"></i>
+    {% if q or subject or category %}
+    <h2>Nothing matches</h2>
+    <p>Try another word, or clear the filters.</p>
+    <a href="{{ url_for('semester', number=number) }}" class="button">Clear filters</a>
+    {% else %}
+    <h2>No materials yet</h2>
+    <p>Be the first to share notes or PYQs for this semester.</p>
+    <a href="{{ url_for('upload', semester=number) }}" class="button">Share material</a>
+    {% endif %}
+</div>
+
+{% endfor %}
+
+{% endblock %}

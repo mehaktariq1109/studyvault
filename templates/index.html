@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="hero-text">
+        <h1>Every semester,<br>one study space.</h1>
+
+        <p>
+            Notes, previous year questions, lectures and playlists,
+            shared by students and checked before they go live.
+        </p>
+
+        <a href="{{ url_for('upload') }}" class="button">
+            <i class="ph ph-upload-simple"></i> Share material
+        </a>
+
+        <p class="hero-count">
+            <strong>{{ total }}</strong> reviewed materials so far
+        </p>
+    </div>
+
+    <div class="semester-grid">
+        {% for i in range(1, 9) %}
+        <a href="{{ url_for('semester', number=i) }}" class="semester-card">
+            <span class="semester-number">{{ i }}</span>
+            <span>
+                <strong>Semester {{ i }}</strong>
+                <small>{{ semester_counts.get(i, 0) }} materials</small>
+            </span>
+        </a>
+        {% endfor %}
+    </div>
+
+</section>
+
+
+{% if recent %}
+
+<h2 class="heading">Recently added</h2>
+
+<div class="recent">
+
+    {% for item in recent %}
+
+    <a href="{{ url_for('semester', number=item.semester) }}" class="recent-item">
+
+        <i class="ph {{ category_icons.get(item.category, 'ph-file') }} icon-box"></i>
+
+        <span>
+            <strong>{{ item.title }}</strong>
+            <small>{{ item.subject }}, Semester {{ item.semester }}, {{ item.created_at | nice_date }}</small>
+        </span>
+
+    </a>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+
+{% endblock %}

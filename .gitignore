@@ -1,0 +1,10 @@
+database.db
+uploads/*
+.secret
+__pycache__/
+.claude-flow/
+.playwright-mcp/
+.swarm/
+graphify-out/
+PLAN.md
+CLAUDE.md

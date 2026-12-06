@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}StudyVault{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+
+    <!-- Phosphor icons (regular weight only) -->
+    <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="brand">
+            <i class="ph ph-books"></i> StudyVault
+        </a>
+
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">Home</a>
+
+            {% if is_admin %}
+                <a href="{{ url_for('admin') }}" class="nav-review">
+                    Review
+                    {% if pending_count %}
+                    <span class="badge">{{ pending_count }}</span>
+                    {% endif %}
+                </a>
+
+                <form action="{{ url_for('admin_logout') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="link-button" title="Log out">
+                        <i class="ph ph-sign-out"></i>
+                    </button>
+                </form>
+            {% endif %}
+
+            <a href="{{ url_for('upload') }}" class="button small">
+                <i class="ph ph-upload-simple"></i> Share material
+            </a>
+        </div>
+    </nav>
+
+    <main class="page">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% block content %}
+            {% if not_found %}
+            <div class="empty">
+                <i class="ph ph-folder-open"></i>
+                <h2>Page not found</h2>
+                <p>This page or material does not exist, or it is still waiting for review.</p>
+                <a href="{{ url_for('home') }}" class="button">Go home</a>
+            </div>
+            {% endif %}
+        {% endblock %}
+
+    </main>
+
+    <footer>
+        StudyVault. Every submission is reviewed before it goes public.
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit material' if mode == 'edit' else 'Share material' }} - StudyVault{% endblock %}
+
+{% block content %}
+
+{% if mode == 'edit' %}
+<a href="{{ url_for('admin', status=material.status) }}" class="back">
+    <i class="ph ph-arrow-left"></i> Back to review
+</a>
+<h1>Edit material</h1>
+<p class="subtitle">Change the details. The file itself stays the same.</p>
+{% else %}
+<a href="{{ url_for('home') }}" class="back">
+    <i class="ph ph-arrow-left"></i> Back to home
+</a>
+<h1>Share study material</h1>
+<p class="subtitle">
+    <i class="ph ph-shield-check"></i>
+    An admin reviews every submission before it becomes public.
+</p>
+{% endif %}
+
+{% set kind = form.get('kind') or (material.kind if material else 'file') %}
+
+<form class="upload-form" method="POST" enctype="multipart/form-data">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    {% if mode != 'edit' %}
+    <div class="kind-toggle" role="radiogroup" aria-label="What are you sharing?">
+        <input type="radio" name="kind" value="file" id="kind-file" {{ 'checked' if kind != 'link' }}>
+        <label for="kind-file"><i class="ph ph-file"></i> Upload a file</label>
+
+        <input type="radio" name="kind" value="link" id="kind-link" {{ 'checked' if kind == 'link' }}>
+        <label for="kind-link"><i class="ph ph-link"></i> Share a link</label>
+    </div>
+    {% endif %}
+
+    <div class="form-row">
+        <div>
+            <label for="semester">Semester</label>
+            <select name="semester" id="semester" required>
+                <option value="">Choose semester</option>
+                {% for i in range(1, 9) %}
+                <option value="{{ i }}" {{ 'selected' if form.get('semester')|string == i|string }}>
+                    Semester {{ i }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="category">Type</label>
+            <select name="category" id="category" required>
+                {% for category in categories %}
+                <option value="{{ category }}" {{ 'selected' if form.get('category') == category }}>
+                    {{ category }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <label for="subject">Subject</label>
+    <input type="text" name="subject" id="subject" maxlength="80" required
+           value="{{ form.get('subject', '') }}" placeholder="Python Programming">
+
+    <label for="title">Title</label>
+    <input type="text" name="title" id="title" maxlength="120" required
+           value="{{ form.get('title', '') }}" placeholder="Unit 1 notes">
+
+    {% if mode != 'edit' %}
+    <div class="file-field">
+        <label for="material">File</label>
+        <input type="file" name="material" id="material"
+               accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg">
+        <small>PDF, Word, PowerPoint, text or image. Up to 30 MB.</small>
+    </div>
+    {% endif %}
+
+    {% if mode != 'edit' or kind == 'link' %}
+    <div class="link-field">
+        <label for="url">Link</label>
+        <input type="url" name="url" id="url"
+               value="{{ form.get('url', '') or '' }}"
+               placeholder="https://www.youtube.com/playlist?list=...">
+        <small>YouTube, Google Drive / Docs or NPTEL links only.</small>
+    </div>
+    {% endif %}
+
+    <label for="description">Description (optional)</label>
+    <textarea name="description" id="description" maxlength="500"
+              placeholder="What does this cover?">{{ form.get('description', '') or '' }}</textarea>
+
+    {% if mode != 'edit' %}
+    <label for="uploader_name">Your name (optional)</label>
+    <input type="text" name="uploader_name" id="uploader_name" maxlength="60"
+           value="{{ form.get('uploader_name', '') }}" placeholder="Shown on the material">
+    {% endif %}
+
+    <button type="submit" class="button">
+        {% if mode == 'edit' %}
+            <i class="ph ph-check"></i> Save changes
+        {% else %}
+            <i class="ph ph-upload-simple"></i> Send for review
+        {% endif %}
+    </button>
+
+</form>
+
+<script>
+    // Stop files over 30 MB before they are sent
+    var fileInput = document.getElementById("material");
+    if (fileInput) {
+        fileInput.addEventListener("change", function () {
+            var tooBig = this.files[0] && this.files[0].size > 30 * 1024 * 1024;
+            this.setCustomValidity(tooBig ? "File is larger than 30 MB." : "");
+            this.reportValidity();
+        });
+    }
+</script>
+
+{% endblock %}
