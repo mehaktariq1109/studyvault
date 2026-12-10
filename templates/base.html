@@ -4,32 +4,42 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <!-- BROWSER TAB TITLE (the name shown on the browser tab) -->
     <title>{% block title %}StudyVault{% endblock %}</title>
 
+    <!-- FONT (Outfit from Google Fonts). To change font: edit this link + "font-family" in style.css GENERAL SETTINGS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
 
-    <!-- Phosphor icons (regular weight only) -->
+    <!-- ICONS: Phosphor icons (regular weight only). Icon names look like "ph ph-books", see phosphoricons.com -->
     <link rel="stylesheet"
     href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
 
+    <!-- MAIN STYLESHEET: all colors, sizes and spacing are in static/style.css -->
     <link rel="stylesheet"
     href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
+    <!-- ===== TOP BAR / NAVBAR / HEADER (shown on every page). Style: "NAVIGATION BAR" in style.css ===== -->
     <nav class="navbar">
+
+        <!-- LOGO / SITE NAME (top left). Change the icon or the text "StudyVault" here -->
         <a href="{{ url_for('home') }}" class="brand">
             <i class="ph ph-books"></i> StudyVault
         </a>
 
+        <!-- TOP RIGHT LINKS AND BUTTONS -->
         <div class="nav-links">
+
+            <!-- HOME LINK (top bar, hidden on phones) -->
             <a href="{{ url_for('home') }}">Home</a>
 
             {% if is_admin %}
+                <!-- REVIEW LINK (top bar, only when admin is logged in). The number bubble is the "badge" -->
                 <a href="{{ url_for('admin') }}" class="nav-review">
                     Review
                     {% if pending_count %}
@@ -37,14 +47,21 @@
                     {% endif %}
                 </a>
 
+                <!-- LOGOUT BUTTON (top bar, door icon, only when admin is logged in) -->
                 <form action="{{ url_for('admin_logout') }}" method="POST">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="link-button" title="Log out">
                         <i class="ph ph-sign-out"></i>
                     </button>
                 </form>
+            {% else %}
+                <!-- ADMIN LOGIN BUTTON (top bar, lock icon, only when NOT logged in). Style: ".admin-login-button" in style.css -->
+                <a href="{{ url_for('admin_login') }}" class="button small ghost admin-login-button" title="Admin login">
+                    <i class="ph ph-lock-key"></i> <span>Admin login</span>
+                </a>
             {% endif %}
 
+            <!-- SHARE MATERIAL BUTTON (top bar, top right, purple). Color: "--accent" in style.css -->
             <a href="{{ url_for('upload') }}" class="button small">
                 <i class="ph ph-upload-simple"></i> Share material
             </a>
@@ -53,6 +70,7 @@
 
     <main class="page">
 
+        <!-- FLASH MESSAGES / ALERTS (green success or red error box at the top of the page). Style: "FLASH MESSAGES" in style.css -->
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
                 <div class="flash {{ category }}">
@@ -61,8 +79,10 @@
             {% endfor %}
         {% endwith %}
 
+        <!-- PAGE CONTENT goes here (each page fills this block). The 404 / "Page not found" message is below -->
         {% block content %}
             {% if not_found %}
+            <!-- 404 PAGE NOT FOUND message and GO HOME BUTTON -->
             <div class="empty">
                 <i class="ph ph-folder-open"></i>
                 <h2>Page not found</h2>
@@ -74,6 +94,7 @@
 
     </main>
 
+    <!-- ===== FOOTER / BOTTOM TEXT (shown on every page). Style: "FOOTER" in style.css ===== -->
     <footer>
         StudyVault. Every submission is reviewed before it goes public.
     </footer>

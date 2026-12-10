@@ -2,25 +2,33 @@
 
 {% block content %}
 
+<!-- ===== HOME PAGE ===== -->
+
+<!-- HERO / TOP SECTION OF HOME PAGE (big heading on the left, semester cards on the right). Style: "HERO" in style.css -->
 <section class="hero">
 
     <div class="hero-text">
+        <!-- MAIN HEADING / BIG TITLE on home page. Size: ".hero h1" in style.css -->
         <h1>Every semester,<br>one study space.</h1>
 
+        <!-- HERO TEXT / SUBHEADING under the big title -->
         <p>
             Notes, previous year questions, lectures and playlists,
             shared by students and checked before they go live.
         </p>
 
+        <!-- HERO BUTTON / SHARE MATERIAL BUTTON (big purple button on home page). Color: "--accent" in style.css -->
         <a href="{{ url_for('upload') }}" class="button">
             <i class="ph ph-upload-simple"></i> Share material
         </a>
 
+        <!-- MATERIALS COUNT text ("... reviewed materials so far") -->
         <p class="hero-count">
             <strong>{{ total }}</strong> reviewed materials so far
         </p>
     </div>
 
+    <!-- SEMESTER CARDS / SEMESTER BUTTONS 1 to 8 (change "range(1, 9)" for a different number). Style: "SEMESTER CARDS" in style.css -->
     <div class="semester-grid">
         {% for i in range(1, 9) %}
         <a href="{{ url_for('semester', number=i) }}" class="semester-card">
@@ -36,6 +44,7 @@
 </section>
 
 
+<!-- RECENTLY ADDED LIST (latest approved materials, bottom of home page). Style: "RECENT MATERIALS" in style.css -->
 {% if recent %}
 
 <h2 class="heading">Recently added</h2>

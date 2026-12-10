@@ -4,10 +4,14 @@
 
 {% block content %}
 
+<!-- ===== SEMESTER PAGE ===== -->
+
+<!-- BACK LINK "All semesters" (top left). Style: ".back" in style.css -->
 <a href="{{ url_for('home') }}" class="back">
     <i class="ph ph-arrow-left"></i> All semesters
 </a>
 
+<!-- SEMESTER TITLE + SHARE MATERIAL BUTTON (top of semester page) -->
 <div class="page-head">
     <h1>Semester {{ number }}</h1>
 
@@ -17,8 +21,10 @@
 </div>
 
 
+<!-- SEARCH AND FILTERS AREA. Style: "SEARCH, FILTERS" in style.css -->
 <div class="toolbar">
 
+    <!-- SEARCH BAR + SEARCH BUTTON + CLEAR ALL LINK -->
     <form method="GET" class="search-form">
 
         {% if subject %}<input type="hidden" name="subject" value="{{ subject }}">{% endif %}
@@ -42,6 +48,7 @@
 
     </form>
 
+    <!-- SUBJECT FILTER CHIPS / SUBJECT BUTTONS. Style: ".chip" in style.css -->
     {% if subjects %}
     <div class="chips">
         <span class="chips-label">Subject</span>
@@ -54,6 +61,7 @@
     </div>
     {% endif %}
 
+    <!-- TYPE FILTER CHIPS / CATEGORY BUTTONS (Notes, PYQ, Lecture...) -->
     <div class="chips">
         <span class="chips-label">Type</span>
         <a href="{{ url_for('semester', number=number, q=q or None, subject=subject or None) }}"
@@ -71,6 +79,7 @@
 
 {% for subject_name, items in materials | groupby('subject') %}
 
+<!-- SUBJECT GROUP (subject heading + its material cards) -->
 <section class="subject-group">
 
     <h2 class="heading">{{ subject_name }} <small>{{ items | length }}</small></h2>
@@ -79,8 +88,10 @@
 
         {% for item in items %}
 
+        <!-- MATERIAL CARD (one note / PYQ / link box). Style: "MATERIAL CARDS" in style.css -->
         <article class="material-card">
 
+            <!-- CATEGORY TAG / LABEL (small purple pill at top of card) -->
             <span class="category">
                 <i class="ph {{ category_icons.get(item.category, 'ph-file') }}"></i>
                 {{ item.category }}
@@ -89,6 +100,7 @@
             <h3>{{ item.title }}</h3>
 
             {% if item.kind == 'link' and youtube_embed(item.url) %}
+            <!-- YOUTUBE VIDEO EMBED / PLAYER -->
             <iframe class="embed" src="{{ youtube_embed(item.url) }}" title="{{ item.title }}"
                     loading="lazy" allowfullscreen></iframe>
             {% endif %}
@@ -97,11 +109,13 @@
             <p>{{ item.description }}</p>
             {% endif %}
 
+            <!-- DATE AND UPLOADER NAME ("Added ... by ...") -->
             <p class="meta">
                 Added {{ item.created_at | nice_date }}
                 {% if item.uploader_name %}by {{ item.uploader_name }}{% endif %}
             </p>
 
+            <!-- CARD BUTTONS: OPEN, DOWNLOAD, OPEN LINK, EDIT. Style: "ACTION BUTTONS ON CARDS" in style.css -->
             <div class="actions">
 
                 {% if item.kind == 'link' %}
@@ -135,6 +149,7 @@
 
 {% else %}
 
+<!-- EMPTY MESSAGE ("No materials yet" / "Nothing matches"). Style: "EMPTY MESSAGE" in style.css -->
 <div class="empty">
     <i class="ph ph-folder-open"></i>
     {% if q or subject or category %}

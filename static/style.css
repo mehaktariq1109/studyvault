@@ -1,26 +1,51 @@
+/*
+  HOW TO FIND THINGS (Ctrl+F these words)
+  - Button color / main color / purple color  -> "--accent" below (change it in BOTH light and dark theme)
+  - Background color of the page              -> "--bg"
+  - Card / box color                          -> "--surface"
+  - Text color                                -> "--text"
+  - Red (reject, delete, errors)              -> "--danger"
+  - Green (approve, success)                  -> "--ok"
+  - Round corners                             -> "--radius"
+  - Font                                      -> "GENERAL SETTINGS"
+  - Top bar / navbar / header                 -> "NAVIGATION BAR"
+  - Admin login button (top bar)              -> "ADMIN LOGIN BUTTON"
+  - All buttons (size, shape)                 -> "BUTTONS"
+  - Home page big title / hero                -> "HERO"
+  - Semester cards / semester buttons         -> "SEMESTER CARDS"
+  - Search bar, filter chips                  -> "SEARCH, FILTERS"
+  - Material cards                            -> "MATERIAL CARDS"
+  - Open / Download / Approve / Reject buttons -> "ACTION BUTTONS ON CARDS"
+  - Upload form, login box                    -> "UPLOAD FORM"
+  - Admin tabs, review cards                  -> "ADMIN"
+  - Green / red message box                   -> "FLASH MESSAGES"
+  - Footer / bottom text                      -> "FOOTER"
+  - Phone and tablet layout                   -> "TABLETS" and "PHONES" (end of file)
+*/
+
 /* COLORS AND SIZES (light theme) */
 :root {
-    --bg: #f6f6f8;
-    --surface: #ffffff;
-    --surface-soft: #f0eff5;
-    --text: #1d1b26;
-    --muted: #615e70;
-    --border: #e3e1ea;
-    --accent: #5b47c4;
-    --accent-hover: #4a38a8;
-    --accent-soft: #ebe7fb;
-    --accent-ink: #ffffff;
-    --danger: #b4233a;
-    --danger-soft: #fbe9ec;
-    --ok: #17703f;
-    --ok-soft: #e2f5ea;
+    --bg: #f6f6f8;            /* page background color */
+    --surface: #ffffff;       /* card, box, top bar background color */
+    --surface-soft: #f0eff5;  /* light grey boxes (card buttons, tags) */
+    --text: #1d1b26;          /* main text color */
+    --muted: #615e70;         /* grey text (small text, footer) */
+    --border: #e3e1ea;        /* border / line color */
+    --accent: #5b47c4;        /* MAIN COLOR: purple buttons, links, icons */
+    --accent-hover: #4a38a8;  /* button color when mouse is over it */
+    --accent-soft: #ebe7fb;   /* light purple (tags, semester numbers) */
+    --accent-ink: #ffffff;    /* text color on purple buttons */
+    --danger: #b4233a;        /* red text (reject, delete, error) */
+    --danger-soft: #fbe9ec;   /* light red background */
+    --ok: #17703f;            /* green text (approve, success) */
+    --ok-soft: #e2f5ea;       /* light green background */
     --shadow: 0 1px 2px rgba(40, 30, 90, 0.05), 0 6px 18px rgba(40, 30, 90, 0.06);
     --radius: 12px;
     --radius-small: 8px;
     --radius-pill: 999px;
 }
 
-/* DARK THEME (follows the device setting) */
+/* DARK THEME / DARK MODE colors (follows the device setting). Same names as above, change here too */
 @media (prefers-color-scheme: dark) {
     :root {
         --bg: #131218;
@@ -41,7 +66,7 @@
     }
 }
 
-/* GENERAL SETTINGS */
+/* GENERAL SETTINGS (font, base text size, heading size) */
 * {
     margin: 0;
     padding: 0;
@@ -77,7 +102,7 @@ code {
     border-radius: 6px;
 }
 
-/* NAVIGATION BAR */
+/* NAVIGATION BAR / TOP BAR / HEADER (height, padding, background) */
 .navbar {
     background: var(--surface);
     border-bottom: 1px solid var(--border);
@@ -91,6 +116,7 @@ code {
     z-index: 10;
 }
 
+/* LOGO / SITE NAME "StudyVault" (top left) */
 .brand {
     color: var(--text);
     text-decoration: none;
@@ -118,6 +144,7 @@ code {
     color: var(--text);
 }
 
+/* BADGE: number bubble next to "Review" in the top bar */
 .badge {
     background: var(--accent);
     color: var(--accent-ink);
@@ -128,6 +155,7 @@ code {
     margin-left: 4px;
 }
 
+/* LOGOUT ICON BUTTON (top bar) */
 .link-button {
     background: none;
     border: none;
@@ -136,7 +164,7 @@ code {
     cursor: pointer;
 }
 
-/* MAIN PAGE */
+/* MAIN PAGE (content width and space around it) */
 .page {
     width: 88%;
     max-width: 1180px;
@@ -144,7 +172,7 @@ code {
     min-height: 70vh;
 }
 
-/* BUTTONS */
+/* BUTTONS (all purple buttons: shape, size, color) */
 .button {
     display: inline-flex;
     align-items: center;
@@ -166,11 +194,13 @@ code {
     background: var(--accent-hover);
 }
 
+/* SMALL BUTTON (top bar buttons) */
 .button.small {
     padding: 8px 16px;
     font-size: 14px;
 }
 
+/* OUTLINE BUTTON / GHOST BUTTON (no fill, only border) */
 .button.ghost {
     background: transparent;
     color: var(--text);
@@ -179,6 +209,15 @@ code {
 
 .button.ghost:hover {
     background: var(--surface-soft);
+}
+
+/* ADMIN LOGIN BUTTON (top bar, lock icon, outline style) */
+.nav-links .admin-login-button {
+    color: var(--muted);
+}
+
+.nav-links .admin-login-button:hover {
+    color: var(--text);
 }
 
 /* Small press and hover movement, only if the user allows motion */
@@ -204,7 +243,7 @@ code {
     }
 }
 
-/* HERO: text on the left, semester picker on the right */
+/* HERO / HOME PAGE TOP: text on the left, semester picker on the right */
 .hero {
     display: grid;
     grid-template-columns: 1fr 1.1fr;
@@ -766,7 +805,7 @@ code {
     color: var(--danger);
 }
 
-/* FOOTER */
+/* FOOTER / BOTTOM TEXT (text color, size, top line) */
 footer {
     text-align: center;
     padding: 24px;
@@ -808,6 +847,11 @@ footer {
     }
 
     .nav-links > a:first-child {
+        display: none;
+    }
+
+    /* ADMIN LOGIN BUTTON on phones: only the lock icon, no text */
+    .admin-login-button span {
         display: none;
     }
 

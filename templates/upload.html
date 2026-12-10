@@ -4,6 +4,9 @@
 
 {% block content %}
 
+<!-- ===== UPLOAD PAGE / SHARE MATERIAL FORM (also used as the admin EDIT page) ===== -->
+
+<!-- PAGE TITLE AND SUBTITLE (different text for edit mode and upload mode) -->
 {% if mode == 'edit' %}
 <a href="{{ url_for('admin', status=material.status) }}" class="back">
     <i class="ph ph-arrow-left"></i> Back to review
@@ -23,10 +26,12 @@
 
 {% set kind = form.get('kind') or (material.kind if material else 'file') %}
 
+<!-- UPLOAD FORM BOX. Style: "UPLOAD FORM" in style.css -->
 <form class="upload-form" method="POST" enctype="multipart/form-data">
 
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
+    <!-- FILE / LINK SWITCH ("Upload a file" or "Share a link" toggle). Style: "File / Link switch" in style.css -->
     {% if mode != 'edit' %}
     <div class="kind-toggle" role="radiogroup" aria-label="What are you sharing?">
         <input type="radio" name="kind" value="file" id="kind-file" {{ 'checked' if kind != 'link' }}>
@@ -37,6 +42,7 @@
     </div>
     {% endif %}
 
+    <!-- SEMESTER DROPDOWN + TYPE DROPDOWN (side by side) -->
     <div class="form-row">
         <div>
             <label for="semester">Semester</label>
@@ -62,15 +68,18 @@
         </div>
     </div>
 
+    <!-- SUBJECT FIELD -->
     <label for="subject">Subject</label>
     <input type="text" name="subject" id="subject" maxlength="80" required
            value="{{ form.get('subject', '') }}" placeholder="Python Programming">
 
+    <!-- TITLE FIELD -->
     <label for="title">Title</label>
     <input type="text" name="title" id="title" maxlength="120" required
            value="{{ form.get('title', '') }}" placeholder="Unit 1 notes">
 
     {% if mode != 'edit' %}
+    <!-- FILE PICKER / CHOOSE FILE (size limit text is the "small" line below it) -->
     <div class="file-field">
         <label for="material">File</label>
         <input type="file" name="material" id="material"
@@ -80,6 +89,7 @@
     {% endif %}
 
     {% if mode != 'edit' or kind == 'link' %}
+    <!-- LINK FIELD (allowed sites list is ALLOWED_LINK_HOSTS in app.py) -->
     <div class="link-field">
         <label for="url">Link</label>
         <input type="url" name="url" id="url"
@@ -89,16 +99,19 @@
     </div>
     {% endif %}
 
+    <!-- DESCRIPTION BOX -->
     <label for="description">Description (optional)</label>
     <textarea name="description" id="description" maxlength="500"
               placeholder="What does this cover?">{{ form.get('description', '') or '' }}</textarea>
 
     {% if mode != 'edit' %}
+    <!-- YOUR NAME FIELD -->
     <label for="uploader_name">Your name (optional)</label>
     <input type="text" name="uploader_name" id="uploader_name" maxlength="60"
            value="{{ form.get('uploader_name', '') }}" placeholder="Shown on the material">
     {% endif %}
 
+    <!-- SUBMIT BUTTON / SEND FOR REVIEW BUTTON / SAVE CHANGES BUTTON (full width purple button at the bottom of the form) -->
     <button type="submit" class="button">
         {% if mode == 'edit' %}
             <i class="ph ph-check"></i> Save changes
